@@ -1,0 +1,51 @@
+INSERT INTO floor (display_name)
+VALUES ('Ground'),
+       ('First'),
+       ('Second');
+
+
+INSERT INTO spot (label, dimension, description, floor_id, active)
+SELECT v.label, v.dimension, v.description, f.id, v.active
+FROM (VALUES ('G-01', 'S', 'Ground floor small spot', 'Ground', TRUE),
+             ('G-02', 'M', 'Ground floor medium spot', 'Ground', TRUE),
+             ('G-03', 'L', 'Ground floor large spot', 'Ground', TRUE),
+             ('F-01', 'S', 'First floor small spot', 'First', TRUE),
+             ('F-02', 'M', 'First floor medium spot', 'First', TRUE),
+             ('F-03', 'L', 'First floor large spot under repair', 'First', FALSE),
+             ('S-01', 'M', 'Second floor medium spot', 'Second', TRUE)
+     ) AS v (label, dimension, description, floor_name, active)
+JOIN floor f ON f.display_name = v.floor_name;
+
+
+INSERT INTO vehicle (registration_number, type)
+VALUES ('KA01AB1234', 'CAR'),
+       ('KA02CD5678', 'BIKE'),
+       ('KA03EF9012', 'TRUCK'),
+       ('KA04GH3456', 'CAR');
+
+
+ALTER TABLE active_parking ALTER COLUMN id RESTART WITH 1000;
+
+INSERT INTO active_parking (spot_id, vehicle_id, start_time)
+SELECT s.id, v.id, TIMESTAMP '2026-12-12 18:00:00'
+FROM spot s
+JOIN vehicle v ON v.registration_number = 'KA01AB1234'
+WHERE s.label = 'G-02';
+
+
+INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time, bill_generated)
+SELECT 1, s.id, v.id, TIMESTAMP '2026-12-12 08:00:00', TIMESTAMP '2026-12-12 10:30:00', TRUE
+FROM spot s
+JOIN vehicle v ON v.registration_number = 'KA02CD5678'
+WHERE s.label = 'G-01';
+
+INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time, bill_generated)
+SELECT 2, s.id, v.id, TIMESTAMP '2026-12-12 09:00:00', TIMESTAMP '2026-12-12 14:00:00', TRUE
+FROM spot s
+JOIN vehicle v ON v.registration_number = 'KA03EF9012'
+WHERE s.label = 'G-03';
+
+
+INSERT INTO billing (parking_record_id, amount, status)
+VALUES (1, 50.00, 'PAID'),
+       (2, 300.00, 'PENDING');
