@@ -1,7 +1,6 @@
 package com.mcod.parkinglot.manager;
 
 import com.mcod.parkinglot.entity.Billing;
-import com.mcod.parkinglot.entity.ParkingRecord;
 import com.mcod.parkinglot.model.enums.BillingStatus;
 import com.mcod.parkinglot.repository.BillingRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,9 +14,9 @@ public class BillingManager {
 
     private final BillingRepository billingRepository;
 
-    public Billing create(ParkingRecord record, BigDecimal amount) {
+    public Billing create(Long parkingRecordId, BigDecimal amount) {
         return billingRepository.save(Billing.builder()
-                .parkingRecordId(record.getId())
+                .parkingRecordId(parkingRecordId)
                 .amount(amount)
                 .status(BillingStatus.PENDING)
                 .build());

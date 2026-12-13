@@ -7,12 +7,10 @@ import com.mcod.parkinglot.model.enums.SpotAllocationType;
 import com.mcod.parkinglot.model.enums.SpotDimension;
 import com.mcod.parkinglot.strategy.allocation.SpotAllocationStrategy;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class FirstFreeSpotAllocationStrategy implements SpotAllocationStrategy {
@@ -33,8 +31,6 @@ public class FirstFreeSpotAllocationStrategy implements SpotAllocationStrategy {
             case TRUCK -> SpotDimension.L;
         };
 
-        return spotManager.findFreeSpots(dimension, 1)
-                .stream()
-                .findFirst();
+        return spotManager.findFreeSpotsByDimension(dimension);
     }
 }

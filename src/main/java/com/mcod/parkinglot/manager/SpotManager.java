@@ -6,12 +6,12 @@ import com.mcod.parkinglot.exception.ResourceNotFoundException;
 import com.mcod.parkinglot.model.enums.SpotDimension;
 import com.mcod.parkinglot.repository.SpotRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -19,26 +19,43 @@ public class SpotManager {
 
     private final SpotRepository spotRepository;
 
-    public List<Spot> findFreeSpots(SpotDimension dimension, int limit) {
-        return spotRepository.findFreeSpots(dimension, PageRequest.of(0, limit));
+    public Spot create(Spot spot) {
+        return spotRepository.save(spot);
+    }
+
+    public List<Spot> findAll() {
+        return spotRepository.findAll();
+    }
+
+    public Optional<Spot> findFreeSpotsByDimension(SpotDimension dimension) {
+        return spotRepository.findFreeSpotsByDimension(dimension);
+    }
+
+
+    public Spot get(Long spotId) {
+        return spotRepository.findById(spotId)
+                .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
+    }
+
+    public void delete(Long spotId) {
+        spotRepository.deleteById(spotId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Spot lockActive(Long spotId) {
-
-        boolean active = spotRepository.findActiveById(spotId)
+    public Spot lock(Long spotId) {
+        return spotRepository.findByIdForUpdate(spotId)
                 .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
+    }
 
-        if (!active) {
-            throw new InvalidStateException("Spot is not active: " + spotId);
+    public void assertLabelNameIsAvailable(String label) {
+        if (spotRepository.existsByLabel(label)) {
+            throw new InvalidStateException("Label already exists: " + label);
         }
+    }
 
-        Spot spot = spotRepository.findByIdForUpdate(spotId)
-                .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
-
-        if (!spot.isActive()) {
-            throw new InvalidStateException("Spot is not active: " + spot.getLabel());
+    public void assertLabelNameIsAvailable(String label, Long spotId) {
+        if (spotRepository.existsByLabelAndIdNot(label, spotId)) {
+            throw new InvalidStateException("Label already exists: " + label);
         }
-        return spot;
     }
 }

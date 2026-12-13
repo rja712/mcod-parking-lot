@@ -2,11 +2,7 @@ package com.mcod.parkinglot.service;
 
 import com.mcod.parkinglot.entity.*;
 import com.mcod.parkinglot.exception.InvalidStateException;
-import com.mcod.parkinglot.manager.ActiveParkingManager;
-import com.mcod.parkinglot.manager.BillingManager;
-import com.mcod.parkinglot.manager.ParkingRecordManager;
-import com.mcod.parkinglot.manager.SpotManager;
-import com.mcod.parkinglot.manager.VehicleManager;
+import com.mcod.parkinglot.manager.*;
 import com.mcod.parkinglot.mapper.ParkingMapper;
 import com.mcod.parkinglot.model.enums.PricingType;
 import com.mcod.parkinglot.model.enums.SpotAllocationType;
@@ -44,7 +40,7 @@ public class ParkingService {
 
         Vehicle vehicle = vehicleManager.getOrCreate(request.getRegistrationNumber(), request.getVehicleType());
 
-        activeParkingManager.checkVehicleNotParked(vehicle);
+        activeParkingManager.assertVehicleNotAlreadyParked(vehicle.getId());
 
         Long spotId = spotAllocationStrategyFactory.get(SpotAllocationType.FIRST_FREE)
                 .findSpot(vehicle)
@@ -52,9 +48,14 @@ public class ParkingService {
                 .orElseThrow(() -> new InvalidStateException("No free spot for vehicle type " + vehicle.getType()));
 
         return transactionTemplate.execute(tx -> {
-            Spot spot = spotManager.lockActive(spotId);
 
-            activeParkingManager.checkSpotFree(spot);
+            Spot spot = spotManager.lock(spotId);
+
+            if (!spot.isActive()) {
+                throw new InvalidStateException("Spot is not active: " + spotId);
+            }
+
+            activeParkingManager.assertSpotIsFree(spotId);
 
             ActiveParking activeParking = activeParkingManager.create(spot, vehicle, LocalDateTime.now());
 
@@ -63,18 +64,19 @@ public class ParkingService {
         });
     }
 
-    public UnparkResponse unpark(Long parkingId) {
+    public UnparkResponse unpark(Long activeParkingId) {
 
         return transactionTemplate.execute(tx -> {
-            ActiveParking activeParking = activeParkingManager.get(parkingId);
+
+            ActiveParking activeParking = activeParkingManager.get(activeParkingId);
 
             ParkingRecord record = parkingRecordManager.create(activeParking, LocalDateTime.now());
 
-            activeParkingManager.delete(activeParking);
+            activeParkingManager.delete(activeParkingId);
 
             BigDecimal amount = pricingStrategyFactory.get(PricingType.FLAT_FEE).calculate(record);
 
-            Billing billing = billingManager.create(record, amount);
+            Billing billing = billingManager.create(record.getId(), amount);
 
             log.info("Parking {} closed, bill {} is {}", record.getId(), amount, billing.getStatus());
             return parkingMapper.toUnparkResponse(record, billing);

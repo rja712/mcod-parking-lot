@@ -17,15 +17,15 @@ public class ActiveParkingManager {
 
     private final ActiveParkingRepository activeParkingRepository;
 
-    public void checkVehicleNotParked(Vehicle vehicle) {
-        if (activeParkingRepository.existsByVehicleId(vehicle.getId())) {
-            throw new InvalidStateException("Vehicle is already parked: " + vehicle.getRegistrationNumber());
+    public void assertVehicleNotAlreadyParked(Long vehicleId) {
+        if (activeParkingRepository.existsByVehicleId(vehicleId)) {
+            throw new InvalidStateException("Vehicle is already parked: " + vehicleId);
         }
     }
 
-    public void checkSpotFree(Spot spot) {
-        if (activeParkingRepository.existsBySpotId(spot.getId())) {
-            throw new InvalidStateException("Spot was taken, please retry: " + spot.getLabel());
+    public void assertSpotIsFree(Long spotId) {
+        if (activeParkingRepository.existsBySpotId(spotId)) {
+            throw new InvalidStateException("Spot is occupied: " + spotId);
         }
     }
 
@@ -37,12 +37,12 @@ public class ActiveParkingManager {
                 .build());
     }
 
-    public ActiveParking get(Long id) {
-        return activeParkingRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parking not found: " + id));
+    public ActiveParking get(Long activeParkingId) {
+        return activeParkingRepository.findById(activeParkingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Parking not found: " + activeParkingId));
     }
 
-    public void delete(ActiveParking activeParking) {
-        activeParkingRepository.delete(activeParking);
+    public void delete(Long activeParkingId) {
+        activeParkingRepository.deleteById(activeParkingId);
     }
 }
