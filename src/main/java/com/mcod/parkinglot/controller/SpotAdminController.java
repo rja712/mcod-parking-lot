@@ -26,9 +26,7 @@ public class SpotAdminController {
     }
 
     @GetMapping
-    public List<SpotResponse> list(
-            @RequestParam(required = false) Long floorId,
-            @RequestParam(required = false) Boolean active) {
+    public List<SpotResponse> list(@RequestParam(required = false) Long floorId, @RequestParam(required = false) Boolean active) {
         return spotAdminService.list(floorId, active);
     }
 

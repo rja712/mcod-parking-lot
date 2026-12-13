@@ -33,14 +33,14 @@ JOIN vehicle v ON v.registration_number = 'KA01AB1234'
 WHERE s.label = 'G-02';
 
 
-INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time, bill_generated)
-SELECT 1, s.id, v.id, TIMESTAMP '2026-12-12 08:00:00', TIMESTAMP '2026-12-12 10:30:00', TRUE
+INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time)
+SELECT 1, s.id, v.id, TIMESTAMP '2026-12-12 08:00:00', TIMESTAMP '2026-12-12 10:30:00'
 FROM spot s
 JOIN vehicle v ON v.registration_number = 'KA02CD5678'
 WHERE s.label = 'G-01';
 
-INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time, bill_generated)
-SELECT 2, s.id, v.id, TIMESTAMP '2026-12-12 09:00:00', TIMESTAMP '2026-12-12 14:00:00', TRUE
+INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time)
+SELECT 2, s.id, v.id, TIMESTAMP '2026-12-12 09:00:00', TIMESTAMP '2026-12-12 14:00:00'
 FROM spot s
 JOIN vehicle v ON v.registration_number = 'KA03EF9012'
 WHERE s.label = 'G-03';

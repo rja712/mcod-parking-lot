@@ -1,4 +1,4 @@
-package com.mcod.parkinglot.strategy;
+package com.mcod.parkinglot.strategy.allocation;
 
 import com.mcod.parkinglot.entity.Spot;
 import com.mcod.parkinglot.entity.Vehicle;

@@ -23,6 +23,9 @@ public interface SpotRepository extends JpaRepository<Spot, Long> {
             """)
     List<Spot> findFreeSpots(@Param("dimension") SpotDimension dimension, Pageable pageable);
 
+    @Query("select s.active from Spot s where s.id = :id")
+    Optional<Boolean> findActiveById(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Spot s where s.id = :id")
     Optional<Spot> findByIdForUpdate(@Param("id") Long id);

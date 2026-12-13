@@ -1,6 +1,7 @@
-package com.mcod.parkinglot.strategy;
+package com.mcod.parkinglot.strategy.pricing.factory;
 
 import com.mcod.parkinglot.model.enums.PricingType;
+import com.mcod.parkinglot.strategy.pricing.PricingStrategy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
