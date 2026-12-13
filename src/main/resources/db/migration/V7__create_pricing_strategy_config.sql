@@ -6,6 +6,8 @@ CREATE TABLE pricing_strategy_config (
     active        BOOLEAN,
 
     CONSTRAINT uq_pricing_strategy_config_name UNIQUE (name),
+
+    CONSTRAINT uq_pricing_strategy_config_type UNIQUE (strategy_type),
     CONSTRAINT uq_pricing_strategy_config_active UNIQUE (active),
     CONSTRAINT chk_pricing_strategy_config_active CHECK (active IS NULL OR active = TRUE)
 );
