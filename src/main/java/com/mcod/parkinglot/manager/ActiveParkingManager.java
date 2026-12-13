@@ -18,18 +18,6 @@ public class ActiveParkingManager {
 
     private final ActiveParkingRepository activeParkingRepository;
 
-    public void assertVehicleNotAlreadyParked(Long vehicleId) {
-        if (activeParkingRepository.existsByVehicleId(vehicleId)) {
-            throw new InvalidStateException("Vehicle is already parked: " + vehicleId);
-        }
-    }
-
-    public void assertSpotIsFree(Long spotId) {
-        if (activeParkingRepository.existsBySpotId(spotId)) {
-            throw new SpotUnavailableException("Spot is occupied: " + spotId);
-        }
-    }
-
     public ActiveParking create(Spot spot, Vehicle vehicle, LocalDateTime startTime) {
         return activeParkingRepository.save(ActiveParking.builder()
                 .spot(spot)
@@ -45,5 +33,17 @@ public class ActiveParkingManager {
 
     public void delete(Long activeParkingId) {
         activeParkingRepository.deleteById(activeParkingId);
+    }
+
+    public void assertVehicleNotAlreadyParked(Long vehicleId) {
+        if (activeParkingRepository.existsByVehicleId(vehicleId)) {
+            throw new InvalidStateException("Vehicle is already parked: " + vehicleId);
+        }
+    }
+
+    public void assertSpotIsFree(Long spotId) {
+        if (activeParkingRepository.existsBySpotId(spotId)) {
+            throw new SpotUnavailableException("Spot is occupied: " + spotId);
+        }
     }
 }

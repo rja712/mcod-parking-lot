@@ -10,5 +10,5 @@ public interface SpotAllocationStrategy {
 
     SpotAllocationType type();
 
-    Optional<Spot> findSpot(Vehicle vehicle);
+    Optional<Spot> findAndLockSpot(Vehicle vehicle);
 }

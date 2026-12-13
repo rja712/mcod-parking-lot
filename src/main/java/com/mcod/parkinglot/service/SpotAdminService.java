@@ -69,7 +69,7 @@ public class SpotAdminService {
 
         return transactionTemplate.execute(tx -> {
 
-            Spot spot = spotManager.lock(spotId);
+            Spot spot = spotManager.findByIdForUpdate(spotId);
 
             activeParkingManager.assertSpotIsFree(spotId);
             spotManager.assertLabelNameIsAvailable(request.getLabel(), spotId);
@@ -94,7 +94,7 @@ public class SpotAdminService {
 
         transactionTemplate.executeWithoutResult(tx -> {
 
-            spotManager.lock(spotId);
+            spotManager.findByIdForUpdate(spotId);
 
             activeParkingManager.assertSpotIsFree(spotId);
             parkingRecordManager.assertSpotHasNoParkingRecord(spotId);

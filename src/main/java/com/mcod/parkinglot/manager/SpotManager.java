@@ -23,28 +23,28 @@ public class SpotManager {
         return spotRepository.save(spot);
     }
 
-    public List<Spot> findAll() {
-        return spotRepository.findAll();
-    }
-
-    public Optional<Spot> findFreeSpotsByDimension(SpotDimension dimension) {
-        return spotRepository.findFreeSpotsByDimension(dimension);
-    }
-
-
     public Spot get(Long spotId) {
         return spotRepository.findById(spotId)
                 .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
     }
 
-    public void delete(Long spotId) {
-        spotRepository.deleteById(spotId);
+    public List<Spot> findAll() {
+        return spotRepository.findAll();
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Spot lock(Long spotId) {
+    public Optional<Spot> findFirstFreeByDimensionForUpdateSkipLocked(SpotDimension dimension) {
+        return spotRepository.findFirstFreeByDimensionForUpdateSkipLocked(dimension.name());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Spot findByIdForUpdate(Long spotId) {
         return spotRepository.findByIdForUpdate(spotId)
                 .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
+    }
+
+    public void delete(Long spotId) {
+        spotRepository.deleteById(spotId);
     }
 
     public void assertLabelNameIsAvailable(String label) {

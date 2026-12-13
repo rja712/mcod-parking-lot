@@ -23,7 +23,7 @@ public class FirstFreeSpotAllocationStrategy implements SpotAllocationStrategy {
     }
 
     @Override
-    public Optional<Spot> findSpot(Vehicle vehicle) {
+    public Optional<Spot> findAndLockSpot(Vehicle vehicle) {
 
         SpotDimension dimension = switch (vehicle.getType()) {
             case BIKE -> SpotDimension.S;
@@ -31,6 +31,6 @@ public class FirstFreeSpotAllocationStrategy implements SpotAllocationStrategy {
             case TRUCK -> SpotDimension.L;
         };
 
-        return spotManager.findFreeSpotsByDimension(dimension);
+        return spotManager.findFirstFreeByDimensionForUpdateSkipLocked(dimension);
     }
 }
