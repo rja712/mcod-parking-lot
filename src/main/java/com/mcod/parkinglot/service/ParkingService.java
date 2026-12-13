@@ -18,6 +18,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -53,21 +55,29 @@ public class ParkingService {
         });
     }
 
-    public UnparkResponse unpark(Long activeParkingId) {
+    public UnparkResponse unpark(UUID ticketId) {
 
         return transactionTemplate.execute(tx -> {
 
-            ActiveParking activeParking = activeParkingManager.get(activeParkingId);
+            Optional<ActiveParking> activeParking = activeParkingManager.findByTicketIdForUpdate(ticketId);
 
-            ParkingRecord record = parkingRecordManager.create(activeParking, LocalDateTime.now());
+            if (activeParking.isEmpty()) {
+                ParkingRecord record = parkingRecordManager.getByTicketId(ticketId);
+                Billing billing = billingManager.get(record.getId());
 
-            activeParkingManager.delete(activeParkingId);
+                log.info("Ticket {} already closed, returning existing bill", ticketId);
+                return parkingMapper.toUnparkResponse(record, billing);
+            }
+
+            ParkingRecord record = parkingRecordManager.create(activeParking.get(), LocalDateTime.now());
+
+            activeParkingManager.delete(activeParking.get().getId());
 
             BigDecimal amount = pricingStrategyFactory.get(PricingType.FLAT_FEE).calculate(record);
 
             Billing billing = billingManager.create(record.getId(), amount);
 
-            log.info("Parking {} closed, bill {} is {}", record.getId(), amount, billing.getStatus());
+            log.info("Ticket {} closed, bill {} is {}", ticketId, amount, billing.getStatus());
             return parkingMapper.toUnparkResponse(record, billing);
         });
     }

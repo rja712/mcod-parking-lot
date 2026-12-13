@@ -4,13 +4,16 @@ import com.mcod.parkinglot.entity.ActiveParking;
 import com.mcod.parkinglot.entity.Spot;
 import com.mcod.parkinglot.entity.Vehicle;
 import com.mcod.parkinglot.exception.InvalidStateException;
-import com.mcod.parkinglot.exception.ResourceNotFoundException;
 import com.mcod.parkinglot.exception.SpotUnavailableException;
 import com.mcod.parkinglot.repository.ActiveParkingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -20,15 +23,16 @@ public class ActiveParkingManager {
 
     public ActiveParking create(Spot spot, Vehicle vehicle, LocalDateTime startTime) {
         return activeParkingRepository.save(ActiveParking.builder()
+                .ticketId(UUID.randomUUID())
                 .spot(spot)
                 .vehicle(vehicle)
                 .startTime(startTime)
                 .build());
     }
 
-    public ActiveParking get(Long activeParkingId) {
-        return activeParkingRepository.findById(activeParkingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parking not found: " + activeParkingId));
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<ActiveParking> findByTicketIdForUpdate(UUID ticketId) {
+        return activeParkingRepository.findByTicketIdForUpdate(ticketId);
     }
 
     public void delete(Long activeParkingId) {

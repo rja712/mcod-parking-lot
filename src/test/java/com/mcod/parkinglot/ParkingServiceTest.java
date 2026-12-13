@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -34,7 +35,7 @@ class ParkingServiceTest {
     void parksCarInFirstFreeMediumSpot() {
         ParkResponse response = parkingService.park(request("KA04GH3456", VehicleType.CAR));
 
-        assertNotNull(response.getParkingId());
+        assertNotNull(response.getTicketId());
         assertEquals("F-02", response.getSpotLabel());
     }
 
@@ -63,15 +64,33 @@ class ParkingServiceTest {
     void unparkGeneratesPendingFlatBill() {
         ParkResponse parked = parkingService.park(request("KA04GH3456", VehicleType.CAR));
 
-        UnparkResponse response = parkingService.unpark(parked.getParkingId());
+        UnparkResponse response = parkingService.unpark(parked.getTicketId());
 
-        assertEquals(parked.getParkingId(), response.getParkingId());
+        assertEquals(parked.getTicketId(), response.getTicketId());
         assertEquals(0, new BigDecimal("100.00").compareTo(response.getAmount()));
         assertEquals(BillingStatus.PENDING, response.getBillingStatus());
     }
 
     @Test
     void unparkUnknownIdFails() {
-        assertThrows(ResourceNotFoundException.class, () -> parkingService.unpark(999999L));
+        assertThrows(ResourceNotFoundException.class, () -> parkingService.unpark(UUID.randomUUID()));
+    }
+
+    @Test
+    void unparkRetryReturnsSameBill() {
+        ParkResponse parked = parkingService.park(request("KA04GH3456", VehicleType.CAR));
+
+        UnparkResponse first = parkingService.unpark(parked.getTicketId());
+        UnparkResponse retry = parkingService.unpark(parked.getTicketId());
+
+        assertEquals(first, retry);
+    }
+
+    @Test
+    void unparkSeededClosedTicketReturnsItsBill() {
+        UnparkResponse response = parkingService.unpark(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+
+        assertEquals(0, new BigDecimal("50.00").compareTo(response.getAmount()));
+        assertEquals(BillingStatus.PAID, response.getBillingStatus());
     }
 }

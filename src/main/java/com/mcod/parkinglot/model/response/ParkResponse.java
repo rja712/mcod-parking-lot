@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @Builder
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class ParkResponse {
 
-    private Long parkingId;
+    private UUID ticketId;
     private Long vehicleId;
     private Long spotId;
     private String spotLabel;

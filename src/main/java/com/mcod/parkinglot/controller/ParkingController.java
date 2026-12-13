@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1/parking")
 @RequiredArgsConstructor
@@ -22,8 +24,8 @@ public class ParkingController {
         return parkingService.park(request);
     }
 
-    @PostMapping("/{parkingId}/unpark")
-    public UnparkResponse unpark(@PathVariable Long parkingId) {
-        return parkingService.unpark(parkingId);
+    @PostMapping("/{ticketId}/unpark")
+    public UnparkResponse unpark(@PathVariable UUID ticketId) {
+        return parkingService.unpark(ticketId);
     }
 }

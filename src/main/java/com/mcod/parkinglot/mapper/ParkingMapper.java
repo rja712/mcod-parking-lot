@@ -11,14 +11,13 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface ParkingMapper {
 
-    @Mapping(target = "parkingId", source = "id")
     @Mapping(target = "vehicleId", source = "vehicle.id")
     @Mapping(target = "spotId", source = "spot.id")
     @Mapping(target = "spotLabel", source = "spot.label")
     @Mapping(target = "floorId", source = "spot.floor.id")
     ParkResponse toParkResponse(ActiveParking activeParking);
 
-    @Mapping(target = "parkingId", source = "record.id")
+    @Mapping(target = "ticketId", source = "record.ticketId")
     @Mapping(target = "vehicleId", source = "record.vehicle.id")
     @Mapping(target = "spotId", source = "record.spot.id")
     @Mapping(target = "startTime", source = "record.startTime")

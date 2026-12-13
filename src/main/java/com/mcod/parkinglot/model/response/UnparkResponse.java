@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @Builder
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class UnparkResponse {
 
-    private Long parkingId;
+    private UUID ticketId;
     private Long vehicleId;
     private Long spotId;
     private LocalDateTime startTime;

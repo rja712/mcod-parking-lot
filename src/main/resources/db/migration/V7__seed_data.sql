@@ -24,28 +24,32 @@ VALUES ('KA01AB1234', 'CAR'),
        ('KA04GH3456', 'CAR');
 
 
-ALTER TABLE active_parking ALTER COLUMN id RESTART WITH 1000;
-
-INSERT INTO active_parking (spot_id, vehicle_id, start_time)
-SELECT s.id, v.id, TIMESTAMP '2026-12-12 18:00:00'
+INSERT INTO active_parking (ticket_id, spot_id, vehicle_id, start_time)
+SELECT UUID '00000000-0000-0000-0000-000000001000', s.id, v.id, TIMESTAMP '2026-12-12 18:00:00'
 FROM spot s
 JOIN vehicle v ON v.registration_number = 'KA01AB1234'
 WHERE s.label = 'G-02';
 
 
-INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time)
-SELECT 1, s.id, v.id, TIMESTAMP '2026-12-12 08:00:00', TIMESTAMP '2026-12-12 10:30:00'
+INSERT INTO parking_record (ticket_id, spot_id, vehicle_id, start_time, end_time)
+SELECT UUID '00000000-0000-0000-0000-000000000001', s.id, v.id, TIMESTAMP '2026-12-12 08:00:00', TIMESTAMP '2026-12-12 10:30:00'
 FROM spot s
 JOIN vehicle v ON v.registration_number = 'KA02CD5678'
 WHERE s.label = 'G-01';
 
-INSERT INTO parking_record (id, spot_id, vehicle_id, start_time, end_time)
-SELECT 2, s.id, v.id, TIMESTAMP '2026-12-12 09:00:00', TIMESTAMP '2026-12-12 14:00:00'
+INSERT INTO parking_record (ticket_id, spot_id, vehicle_id, start_time, end_time)
+SELECT UUID '00000000-0000-0000-0000-000000000002', s.id, v.id, TIMESTAMP '2026-12-12 09:00:00', TIMESTAMP '2026-12-12 14:00:00'
 FROM spot s
 JOIN vehicle v ON v.registration_number = 'KA03EF9012'
 WHERE s.label = 'G-03';
 
 
 INSERT INTO billing (parking_record_id, amount, status)
-VALUES (1, 50.00, 'PAID'),
-       (2, 300.00, 'PENDING');
+SELECT id, 50.00, 'PAID'
+FROM parking_record
+WHERE ticket_id = UUID '00000000-0000-0000-0000-000000000001';
+
+INSERT INTO billing (parking_record_id, amount, status)
+SELECT id, 300.00, 'PENDING'
+FROM parking_record
+WHERE ticket_id = UUID '00000000-0000-0000-0000-000000000002';
