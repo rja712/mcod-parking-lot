@@ -5,6 +5,7 @@ import com.mcod.parkinglot.entity.Spot;
 import com.mcod.parkinglot.entity.Vehicle;
 import com.mcod.parkinglot.exception.InvalidStateException;
 import com.mcod.parkinglot.exception.ResourceNotFoundException;
+import com.mcod.parkinglot.exception.SpotUnavailableException;
 import com.mcod.parkinglot.repository.ActiveParkingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -25,7 +26,7 @@ public class ActiveParkingManager {
 
     public void assertSpotIsFree(Long spotId) {
         if (activeParkingRepository.existsBySpotId(spotId)) {
-            throw new InvalidStateException("Spot is occupied: " + spotId);
+            throw new SpotUnavailableException("Spot is occupied: " + spotId);
         }
     }
 

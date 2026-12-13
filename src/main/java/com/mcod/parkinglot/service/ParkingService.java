@@ -2,6 +2,7 @@ package com.mcod.parkinglot.service;
 
 import com.mcod.parkinglot.entity.*;
 import com.mcod.parkinglot.exception.InvalidStateException;
+import com.mcod.parkinglot.exception.SpotUnavailableException;
 import com.mcod.parkinglot.manager.*;
 import com.mcod.parkinglot.mapper.ParkingMapper;
 import com.mcod.parkinglot.model.enums.PricingType;
@@ -13,6 +14,7 @@ import com.mcod.parkinglot.strategy.allocation.factory.SpotAllocationStrategyFac
 import com.mcod.parkinglot.strategy.pricing.factory.PricingStrategyFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,23 +38,35 @@ public class ParkingService {
     private final ParkingMapper parkingMapper;
     private final TransactionTemplate transactionTemplate;
 
+    private static final RetryTemplate PARK_RETRY = RetryTemplate.builder()
+            .maxAttempts(3)
+            .retryOn(SpotUnavailableException.class)
+            .uniformRandomBackoff(50, 150)
+            .build();
+
     public ParkResponse park(ParkRequest request) {
 
         Vehicle vehicle = vehicleManager.getOrCreate(request.getRegistrationNumber(), request.getVehicleType());
-
         activeParkingManager.assertVehicleNotAlreadyParked(vehicle.getId());
+
+        return PARK_RETRY.execute(retry -> parkInFreeSpot(vehicle));
+    }
+
+    private ParkResponse parkInFreeSpot(Vehicle vehicle) {
 
         Long spotId = spotAllocationStrategyFactory.get(SpotAllocationType.FIRST_FREE)
                 .findSpot(vehicle)
                 .map(Spot::getId)
                 .orElseThrow(() -> new InvalidStateException("No free spot for vehicle type " + vehicle.getType()));
 
+        activeParkingManager.assertSpotIsFree(spotId);
+
         return transactionTemplate.execute(tx -> {
 
             Spot spot = spotManager.lock(spotId);
 
             if (!spot.isActive()) {
-                throw new InvalidStateException("Spot is not active: " + spotId);
+                throw new SpotUnavailableException("Spot is not active: " + spotId);
             }
 
             activeParkingManager.assertSpotIsFree(spotId);
