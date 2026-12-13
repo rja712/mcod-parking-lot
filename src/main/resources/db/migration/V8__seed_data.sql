@@ -53,3 +53,8 @@ INSERT INTO billing (parking_record_id, amount, status)
 SELECT id, 300.00, 'PENDING'
 FROM parking_record
 WHERE ticket_id = UUID '00000000-0000-0000-0000-000000000002';
+
+
+INSERT INTO pricing_strategy_config (name, strategy_type, params, active)
+VALUES ('Standard flat fee', 'FLAT_FEE', '{"feeByVehicleType": {"BIKE": 40.00, "CAR": 100.00, "TRUCK": 250.00}}', TRUE),
+       ('Standard hourly', 'TIME_BASED', '{"ratePerHourByVehicleType": {"BIKE": 10.00, "CAR": 40.00, "TRUCK": 80.00}}', NULL);

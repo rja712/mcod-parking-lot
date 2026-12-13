@@ -2,9 +2,11 @@ package com.mcod.parkinglot.service;
 
 import com.mcod.parkinglot.entity.*;
 import com.mcod.parkinglot.exception.InvalidStateException;
-import com.mcod.parkinglot.manager.*;
+import com.mcod.parkinglot.manager.ActiveParkingManager;
+import com.mcod.parkinglot.manager.BillingManager;
+import com.mcod.parkinglot.manager.ParkingRecordManager;
+import com.mcod.parkinglot.manager.VehicleManager;
 import com.mcod.parkinglot.mapper.ParkingMapper;
-import com.mcod.parkinglot.model.enums.PricingType;
 import com.mcod.parkinglot.model.enums.SpotAllocationType;
 import com.mcod.parkinglot.model.request.ParkRequest;
 import com.mcod.parkinglot.model.response.ParkResponse;
@@ -59,7 +61,7 @@ public class ParkingService {
 
         return transactionTemplate.execute(tx -> {
 
-            Optional<ActiveParking> activeParking = activeParkingManager.findByTicketIdForUpdate(ticketId);
+            Optional<ActiveParking> activeParking = activeParkingManager.findAndLockByTicketId(ticketId);
 
             if (activeParking.isEmpty()) {
                 ParkingRecord record = parkingRecordManager.getByTicketId(ticketId);
@@ -73,7 +75,9 @@ public class ParkingService {
 
             activeParkingManager.delete(activeParking.get().getId());
 
-            BigDecimal amount = pricingStrategyFactory.get(PricingType.FLAT_FEE).calculate(record);
+            BigDecimal amount = pricingStrategyFactory
+                    .getActive()
+                    .calculate(record);
 
             Billing billing = billingManager.create(record.getId(), amount);
 

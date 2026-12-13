@@ -31,6 +31,6 @@ public class FirstFreeSpotAllocationStrategy implements SpotAllocationStrategy {
             case TRUCK -> SpotDimension.L;
         };
 
-        return spotManager.findFirstFreeByDimensionForUpdateSkipLocked(dimension);
+        return spotManager.findAndLockFirstFreeByDimension(dimension);
     }
 }

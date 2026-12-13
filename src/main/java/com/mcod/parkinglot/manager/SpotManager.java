@@ -33,12 +33,12 @@ public class SpotManager {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Optional<Spot> findFirstFreeByDimensionForUpdateSkipLocked(SpotDimension dimension) {
+    public Optional<Spot> findAndLockFirstFreeByDimension(SpotDimension dimension) {
         return spotRepository.findFirstFreeByDimensionForUpdateSkipLocked(dimension.name());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Spot findByIdForUpdate(Long spotId) {
+    public Spot getAndLock(Long spotId) {
         return spotRepository.findByIdForUpdate(spotId)
                 .orElseThrow(() -> new ResourceNotFoundException("Spot not found: " + spotId));
     }

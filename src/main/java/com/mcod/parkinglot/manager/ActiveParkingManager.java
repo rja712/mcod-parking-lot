@@ -31,7 +31,7 @@ public class ActiveParkingManager {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Optional<ActiveParking> findByTicketIdForUpdate(UUID ticketId) {
+    public Optional<ActiveParking> findAndLockByTicketId(UUID ticketId) {
         return activeParkingRepository.findByTicketIdForUpdate(ticketId);
     }
 

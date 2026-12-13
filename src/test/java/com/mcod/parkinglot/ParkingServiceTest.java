@@ -11,9 +11,12 @@ import com.mcod.parkinglot.service.ParkingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,6 +29,9 @@ class ParkingServiceTest {
 
     @Autowired
     private ParkingService parkingService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private ParkRequest request(String registrationNumber, VehicleType type) {
         return ParkRequest.builder().registrationNumber(registrationNumber).vehicleType(type).build();
@@ -92,5 +98,29 @@ class ParkingServiceTest {
 
         assertEquals(0, new BigDecimal("50.00").compareTo(response.getAmount()));
         assertEquals(BillingStatus.PAID, response.getBillingStatus());
+    }
+
+    @Test
+    void secondActivePricingStrategyIsRejected() {
+        assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
+                "UPDATE pricing_strategy_config SET active = TRUE WHERE name = 'Standard hourly'"));
+    }
+
+    @Test
+    void falseActiveFlagIsRejected() {
+        assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
+                "UPDATE pricing_strategy_config SET active = FALSE WHERE name = 'Standard hourly'"));
+    }
+
+    @Test
+    void unparkUsesActiveStrategyFromDatabase() {
+        jdbcTemplate.update("UPDATE pricing_strategy_config SET active = NULL WHERE active = TRUE");
+        jdbcTemplate.update("UPDATE pricing_strategy_config SET active = TRUE WHERE name = 'Standard hourly'");
+
+        UnparkResponse response = parkingService.unpark(UUID.fromString("00000000-0000-0000-0000-000000001000"));
+
+        long minutes = Duration.between(response.getStartTime(), response.getEndTime()).toMinutes();
+        long billedHours = Math.max(1, (minutes + 59) / 60);
+        assertEquals(0, new BigDecimal("40.00").multiply(BigDecimal.valueOf(billedHours)).compareTo(response.getAmount()));
     }
 }

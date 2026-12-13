@@ -40,7 +40,7 @@ class ParkingConcurrencyTest {
 
         CompletableFuture<Void> holder = CompletableFuture.runAsync(() ->
                 transactionTemplate.executeWithoutResult(tx -> {
-                    spotManager.findByIdForUpdate(FIRST_FREE_MEDIUM_SPOT_ID);
+                    spotManager.getAndLock(FIRST_FREE_MEDIUM_SPOT_ID);
                     spotLocked.countDown();
                     await(parkDone);
                     tx.setRollbackOnly();
